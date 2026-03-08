@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OX - المولد السحابي الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #ff2d55;
+    --purple: #bf5af2;
+    --sky: #32ade6;
+    --orange: #ff9f0a;
+    --pink: #ff6b9d;
+    --dark: #0a0a0f;
+    --dark2: #12121a;
+    --dark3: #1a1a2e;
+    --card: #16213e;
+    --gold: #ffd700;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --green: #30d158;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ====== PARTICLES BG ====== */
+  #particles-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .particle {
+    position: absolute; border-radius: 50%;
+    animation: floatParticle linear infinite;
+    opacity: 0.15;
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.15; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* ====== APP CONTAINER ====== */
+  #app {
+    position: relative; z-index: 1;
+    max-width: 430px; margin: 0 auto;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* ====== SCREENS ====== */
+  .screen {
+    display: none; flex-direction: column;
+    min-height: 100vh; padding: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ====== LOGO ====== */
+  .logo-wrap {
+    text-align: center; padding: 30px 0 20px;
+  }
+  .logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 52px; font-weight: 900;
+    background: linear-gradient(135deg, var(--orange), var(--pink), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(255,107,157,0.5));
+    letter-spacing: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(255,107,157,0.5)); }
+    50% { filter: drop-shadow(0 0 35px rgba(255,107,157,0.9)); }
+  }
+  .logo-sub {
+    font-size: 12px; color: var(--muted); letter-spacing: 4px;
+    text-transform: uppercase; margin-top: 4px;
+  }
+
+  /* ====== GLOWING LINE ====== */
+  .glow-line {
+    height: 1px; margin: 15px 0;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--sky), transparent);
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  /* ====== TABS (register/login) ====== */
+  .auth-tabs {
+    display: flex; gap: 10px; margin-bottom: 25px;
+    background: var(--dark2); border-radius: 12px; padding: 5px;
+  }
+  .auth-tab {
+    flex: 1; padding: 10px; text-align: center; border-radius: 9px;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all 0.3s; color: var(--muted);
+    border: none; background: transparent; font-family: 'Cairo', sans-serif;
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, var(--purple), var(--sky));
+    color: white;
+    box-shadow: 0 4px 15px rgba(191,90,242,0.4);
+  }
+
+  /* ====== INPUT STYLE ====== */
+  .input-group {
+    margin-bottom: 16px;
+  }
+  .input-label {
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+    display: block; font-weight: 600;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap .icon {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; pointer-events: none;
+  }
+  .inp {
+    width: 100%; padding: 13px 40px 13px 14px;
+    background: var(--dark2); border: 1px solid #2a2a3e;
+    border-radius: 10px; color: var(--text);
+    font-family: 'Cairo', sans-serif; font-size: 14px;
+    transition: all 0.3s; outline: none;
+    direction: ltr;
+  }
+  .inp:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(191,90,242,0.15);
+  }
+  .inp::placeholder { color: var(--muted); }
+
+  /* Phone flag selector */
+  .phone-wrap { display: flex; gap: 8px; }
+  .country-select {
+    background: var(--dark2); border: 1px solid #2a2a3e;
+    border-radius: 10px; color: var(--text);
+    font-family: 'Cairo', sans-serif; font-size: 13px;
+    padding: 0 10px; cursor: pointer; outline: none;
+    min-width: 110px; direction: ltr;
+    transition: all 0.3s;
+  }
+  .country-select:focus { border-color: var(--purple); }
+
+  /* ====== BUTTONS ====== */
+  .btn {
+    width: 100%; padding: 14px; border: none;
+    border-radius: 12px; font-family: 'Cairo', sans-serif;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: all 0.3s; letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--sky));
+    color: white;
+    box-shadow: 0 6px 20px rgba(191,90,242,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(191,90,242,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-outline {
+    background: transparent; color: var(--purple);
+    border: 1px solid var(--purple);
+  }
+
+  /* Color dots for status code */
+  .color-dots { display: flex; gap: 10px; margin-top: 8px; }
+  .color-dot {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    transition: all 0.3s; border: 2px solid transparent;
+  }
+  .color-dot.selected { transform: scale(1.3); border-color: white; }
+  .dot-red { background: var(--red); }
+  .dot-purple { background: var(--purple); }
+  .dot-sky { background: var(--sky); }
+  .dot-orange { background: var(--orange); }
+  .dot-pink { background: var(--pink); }
+
+  /* ====== TOP BAR ====== */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 0 10px;
+  }
+  .top-bar .user-info { display: flex; flex-direction: column; }
+  .top-bar .username { font-size: 18px; font-weight: 700; }
+  .top-bar .user-level {
+    font-size: 11px; color: var(--orange);
+    background: rgba(255,159,10,0.15); padding: 2px 8px;
+    border-radius: 20px; margin-top: 2px;
+  }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; border: 2px solid;
+  }
+
+  /* ====== BALANCE CARD ====== */
+  .balance-card {
+    background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 50%, #1a1a3e 100%);
+    border-radius: 20px; padding: 25px;
+    border: 1px solid rgba(191,90,242,0.3);
+    box-shadow: 0 10px 40px rgba(191,90,242,0.2);
+    margin: 15px 0; position: relative; overflow: hidden;
+  }
+  .balance-card::before {
+    content: ''; position: absolute; top: -50%; right: -50%;
+    width: 100%; height: 200%;
+    background: radial-gradient(circle, rgba(191,90,242,0.1), transparent 60%);
+    pointer-events: none;
+  }
+  .balance-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .balance-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .balance-usdt { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .balance-row {
+    display: flex; justify-content: space-between; margin-top: 20px;
+    padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .bal-item { text-align: center; }
+  .bal-item .val { font-size: 16px; font-weight: 700; color: var(--green); }
+  .bal-item .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* ====== QUICK ACTIONS ====== */
+  .quick-actions {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px;
+    margin: 15px 0;
+  }
+  .qa-item {
+    background: var(--dark2); border-radius: 14px; padding: 14px 8px;
+    text-align: center; cursor: pointer;
+    border: 1px solid #1e1e30;
+    transition: all 0.3s;
+  }
+  .qa-item:hover { transform: translateY(-3px); border-color: var(--purple); }
+  .qa-icon { font-size: 22px; margin-bottom: 6px; }
+  .qa-label { font-size: 11px; color: var(--muted); }
+
+  /* ====== SECTION TITLE ====== */
+  .sec-title {
+    font-size: 16px; font-weight: 700; margin: 20px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, #2a2a3e, transparent);
+  }
+
+  /* ====== SUPPORT CARD ====== */
+  .support-card {
+    background: var(--dark2); border-radius: 14px; padding: 16px;
+    border: 1px solid #1e1e30; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .support-card:hover { border-color: var(--sky); transform: translateX(-3px); }
+  .support-icon { font-size: 28px; }
+  .support-info .title { font-size: 14px; font-weight: 600; }
+  .support-info .num { font-size: 13px; color: var(--sky); direction: ltr; margin-top: 3px; }
+
+  /* ====== WITHDRAW CARD ====== */
+  .info-row {
+    background: var(--dark2); border-radius: 14px; padding: 16px;
+    border: 1px solid #1e1e30; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .info-row .lbl { font-size: 13px; color: var(--muted); }
+  .info-row .val { font-size: 15px; font-weight: 700; }
+
+  /* Wallet address */
+  .wallet-addr {
+    background: var(--dark2); border-radius: 12px; padding: 14px;
+    border: 1px solid #2a2a3e; margin: 10px 0;
+    word-break: break-all; font-size: 11px; direction: ltr;
+    color: var(--sky); letter-spacing: 0.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .copy-btn {
+    background: rgba(50,173,230,0.15); border: none; color: var(--sky);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-size: 12px; white-space: nowrap;
+    transition: all 0.3s;
+  }
+  .copy-btn:hover { background: rgba(50,173,230,0.3); }
+
+  /* ====== TRANSACTIONS ====== */
+  .tx-item {
+    background: var(--dark2); border-radius: 12px; padding: 14px;
+    border: 1px solid #1e1e30; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tx-left { display: flex; align-items: center; gap: 12px; }
+  .tx-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .tx-title { font-size: 14px; font-weight: 600; }
+  .tx-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tx-amount { font-size: 15px; font-weight: 700; }
+  .tx-amount.pos { color: var(--green); }
+  .tx-amount.neg { color: var(--red); }
+
+  /* ====== TASKS SCREEN ====== */
+  .level-badge {
+    background: linear-gradient(135deg, var(--orange), var(--red));
+    border-radius: 12px; padding: 16px 20px;
+    margin-bottom: 20px; text-align: center;
+    box-shadow: 0 6px 20px rgba(255,159,10,0.3);
+  }
+  .level-badge .lv-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px; font-weight: 700;
+  }
+  .level-badge .lv-sub { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+  .task-card {
+    background: var(--dark2); border-radius: 16px; padding: 20px;
+    border: 1px solid #2a2a3e; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .task-card::before {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 4px; height: 100%;
+  }
+  .task-card.green::before { background: var(--green); }
+  .task-card.orange::before { background: var(--orange); }
+  .task-card.purple::before { background: var(--purple); }
+  .task-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .task-title { font-size: 15px; font-weight: 700; }
+  .task-reward {
+    background: rgba(48,209,88,0.15); color: var(--green);
+    padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  }
+  .task-progress { background: #1a1a2e; border-radius: 6px; height: 8px; overflow: hidden; }
+  .task-bar {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--green), var(--sky));
+    transition: width 1s ease;
+  }
+  .task-footer {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+  }
+  .task-count { font-size: 12px; color: var(--muted); }
+  .task-btn {
+    background: linear-gradient(135deg, var(--purple), var(--sky));
+    color: white; border: none; padding: 8px 18px;
+    border-radius: 8px; font-family: 'Cairo', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .task-btn:hover { transform: translateY(-2px); }
+  .task-btn:disabled {
+    background: #2a2a3e; color: var(--muted); cursor: not-allowed;
+    transform: none;
+  }
+
+  .timer-badge {
+    background: rgba(255,45,85,0.15); color: var(--red);
+    border: 1px solid rgba(255,45,85,0.3);
+    padding: 8px 16px; border-radius: 20px;
+    font-size: 13px; text-align: center; margin-bottom: 16px;
+    font-family: 'Orbitron', monospace;
+  }
+
+  /* ====== PLANS SCREEN ====== */
+  .plan-card {
+    border-radius: 18px; padding: 22px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+    cursor: pointer; transition: all 0.3s;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .plan-card:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(0,0,0,0.4); }
+  .plan-v1 { background: linear-gradient(135deg, #0a3d1f, #1a6b3a); }
+  .plan-v2 { background: linear-gradient(135deg, #0a2d5a, #1a5ba6); }
+  .plan-v3 { background: linear-gradient(135deg, #2d0a5a, #6b1aa6); }
+  .plan-v4 { background: linear-gradient(135deg, #5a2d0a, #a6611a); }
+  .plan-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700;
+    margin-bottom: 12px; background: rgba(255,255,255,0.15);
+  }
+  .plan-name { font-size: 20px; font-weight: 900; margin-bottom: 16px; }
+  .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .plan-stat { background: rgba(0,0,0,0.25); border-radius: 10px; padding: 10px; }
+  .plan-stat .ps-val { font-size: 18px; font-weight: 700; }
+  .plan-stat .ps-lbl { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .plan-activate {
+    width: 100%; margin-top: 16px; padding: 12px;
+    border: none; border-radius: 10px;
+    font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+    background: rgba(255,255,255,0.2); color: white;
+  }
+  .plan-activate:hover { background: rgba(255,255,255,0.35); }
+
+  /* Referral */
+  .ref-card {
+    background: linear-gradient(135deg, var(--dark2), #1a1a3e);
+    border-radius: 16px; padding: 20px; margin-bottom: 12px;
+    border: 1px solid rgba(191,90,242,0.2);
+  }
+  .ref-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .ref-levels { display: flex; gap: 10px; }
+  .ref-level {
+    flex: 1; text-align: center; background: rgba(191,90,242,0.1);
+    border-radius: 10px; padding: 12px 8px;
+    border: 1px solid rgba(191,90,242,0.2);
+  }
+  .ref-level .pct { font-size: 20px; font-weight: 900; color: var(--purple); }
+  .ref-level .gen { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .ref-code-box {
+    background: var(--dark); border-radius: 12px; padding: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px; border: 1px dashed rgba(191,90,242,0.4);
+  }
+  .ref-code { font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 700; letter-spacing: 3px; }
+
+  /* ====== PROFILE SCREEN ====== */
+  .profile-hero {
+    text-align: center; padding: 20px 0;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 900;
+    background: linear-gradient(135deg, var(--purple), var(--sky));
+    box-shadow: 0 8px 25px rgba(191,90,242,0.4);
+    border: 3px solid rgba(191,90,242,0.5);
+  }
+  .profile-name { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .profile-id { font-size: 12px; color: var(--muted); direction: ltr; }
+
+  .profile-stats {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 20px 0;
+  }
+  .pstat {
+    background: var(--dark2); border-radius: 12px; padding: 14px; text-align: center;
+    border: 1px solid #1e1e30;
+  }
+  .pstat .pv { font-size: 18px; font-weight: 700; }
+  .pstat .pl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .menu-item {
+    background: var(--dark2); border-radius: 12px; padding: 16px;
+    border: 1px solid #1e1e30; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .menu-item:hover { border-color: var(--purple); transform: translateX(-3px); }
+  .menu-left { display: flex; align-items: center; gap: 12px; }
+  .menu-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .menu-title { font-size: 14px; font-weight: 600; }
+
+  /* ====== BOTTOM NAV ====== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(10,10,15,0.95); backdrop-filter: blur(20px);
+    border-top: 1px solid #1e1e30;
+    display: flex; padding: 10px 0 20px; z-index: 100;
+  }
+  .nav-item {
+    flex: 1; text-align: center; cursor: pointer;
+    transition: all 0.3s; padding: 6px 0;
+  }
+  .nav-item .nav-icon { font-size: 22px; margin-bottom: 4px; }
+  .nav-item .nav-label { font-size: 10px; color: var(--muted); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 8px currentColor); }
+  .nav-item.active .nav-label { color: var(--purple); }
+  .nav-item:nth-child(1).active .nav-icon { color: var(--sky); }
+  .nav-item:nth-child(2).active .nav-icon { color: var(--orange); }
+  .nav-item:nth-child(3).active .nav-icon { color: var(--purple); }
+  .nav-item:nth-child(4).active .nav-icon { color: var(--pink); }
+
+  /* ====== UPLOAD AREA ====== */
+  .upload-area {
+    border: 2px dashed rgba(50,173,230,0.4); border-radius: 14px;
+    padding: 30px; text-align: center; margin: 12px 0;
+    cursor: pointer; transition: all 0.3s;
+    background: rgba(50,173,230,0.05);
+  }
+  .upload-area:hover { border-color: var(--sky); background: rgba(50,173,230,0.1); }
+  .upload-area .ub-icon { font-size: 40px; margin-bottom: 10px; }
+  .upload-area .ub-text { font-size: 14px; color: var(--muted); }
+  #fileInput { display: none; }
+  .uploaded-img { width: 100%; border-radius: 12px; margin-top: 10px; display: none; }
+
+  /* ====== MODAL ====== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px); z-index: 200;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark2); border-radius: 20px;
+    padding: 28px; width: 100%; max-width: 390px;
+    border: 1px solid #2a2a3e;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+  .modal-close {
+    position: absolute; top: 15px; left: 15px; font-size: 20px;
+    cursor: pointer; color: var(--muted); background: none; border: none;
+  }
+
+  /* ====== ADMIN SCREEN ====== */
+  .admin-header {
+    background: linear-gradient(135deg, #1a0033, #330066);
+    border-radius: 16px; padding: 20px;
+    border: 1px solid rgba(191,90,242,0.3);
+    margin-bottom: 20px; text-align: center;
+  }
+  .admin-title { font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 700; color: var(--purple); }
+  .admin-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+  .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .admin-stat {
+    background: var(--dark2); border-radius: 12px; padding: 16px;
+    border: 1px solid #1e1e30; text-align: center;
+  }
+  .admin-stat .av { font-size: 22px; font-weight: 900; }
+  .admin-stat .al { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .admin-user-row {
+    background: var(--dark2); border-radius: 12px; padding: 14px;
+    border: 1px solid #1e1e30; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .admin-user-info .aun { font-size: 14px; font-weight: 600; }
+  .admin-user-info .auid { font-size: 11px; color: var(--muted); margin-top: 2px; direction: ltr; }
+  .status-badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .status-badge.active { background: rgba(48,209,88,0.15); color: var(--green); border: 1px solid rgba(48,209,88,0.3); }
+  .status-badge.inactive { background: rgba(255,45,85,0.15); color: var(--red); border: 1px solid rgba(255,45,85,0.3); }
+
+  .withdraw-req {
+    background: var(--dark2); border-radius: 12px; padding: 16px;
+    border: 1px solid #1e1e30; margin-bottom: 12px;
+  }
+  .wr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .wr-user { font-size: 14px; font-weight: 700; }
+  .wr-amount { font-size: 16px; font-weight: 700; color: var(--orange); }
+  .wr-details { font-size: 12px; color: var(--muted); margin-bottom: 12px; direction: ltr; }
+  .wr-actions { display: flex; gap: 8px; }
+  .wr-approve, .wr-reject {
+    flex: 1; padding: 8px; border: none; border-radius: 8px;
+    font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .wr-approve { background: rgba(48,209,88,0.2); color: var(--green); border: 1px solid rgba(48,209,88,0.3); }
+  .wr-reject { background: rgba(255,45,85,0.2); color: var(--red); border: 1px solid rgba(255,45,85,0.3); }
+
+  /* ====== LANG TOGGLE ====== */
+  .lang-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid #2a2a3e;
+    color: var(--text); padding: 6px 14px; border-radius: 20px;
+    font-family: 'Cairo', sans-serif; font-size: 12px; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .lang-btn:hover { border-color: var(--purple); }
+
+  /* ====== TOAST ====== */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--dark2); color: var(--text);
+    padding: 12px 24px; border-radius: 20px; font-size: 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    opacity: 0; transition: all 0.3s; z-index: 300;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; bottom: 100px; }
+
+  /* scrollable content above bottom nav */
+  .screen-content {
+    flex: 1; overflow-y: auto; padding-bottom: 80px;
+    scrollbar-width: none;
+  }
+  .screen-content::-webkit-scrollbar { display: none; }
+
+  /* Animated background hex grid */
+  .hex-bg {
+    position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 5l22 12.5v25L30 55 8 42.5v-25z' fill='none' stroke='%23bf5af2' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 60px 60px;
+  }
+
+  /* ====== PRODUCTS SCREEN ====== */
+  .product-card {
+    background: var(--dark2); border-radius: 16px; overflow: hidden;
+    border: 1px solid #1e1e30; margin-bottom: 14px;
+    transition: all 0.3s; cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-3px); border-color: var(--purple); }
+  .product-img {
+    width: 100%; height: 160px; object-fit: cover;
+    background: linear-gradient(135deg, var(--dark3), var(--card));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+  }
+  .product-body { padding: 14px; }
+  .product-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .product-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .product-price { font-size: 18px; font-weight: 900; color: var(--gold); }
+  .product-badge {
+    display: inline-block; background: rgba(191,90,242,0.15);
+    color: var(--purple); padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hex-bg"></div>
+<div id="particles-bg"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ===== AUTH SCREEN ===== -->
+  <div class="screen active" id="screen-auth">
+    <div class="logo-wrap">
+      <div class="logo-text">OX</div>
+      <div class="logo-sub">Smart Cloud Generator</div>
+    </div>
+    <div class="glow-line"></div>
+
+    <div class="screen-content">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('register')" id="tab-register" data-ar="Register" data-en="Register">Register</button>
+        <button class="auth-tab" onclick="switchAuth('login')" id="tab-login" data-ar="Login" data-en="Login">Login</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="form-register">
+        <div class="input-group">
+          <label class="input-label" data-ar="Phone Number or Email" data-en="Phone or Email">Phone Number or Email</label>
+          <div class="phone-wrap">
+            <select class="country-select" id="countryCode">
+              <option value="+964">🇮🇶 +964</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+49">🇩🇪 +49</option>
+              <option value="+33">🇫🇷 +33</option>
+              <option value="+55">🇧🇷 +55</option>
+              <option value="+91">🇮🇳 +91</option>
+              <option value="+86">🇨🇳 +86</option>
+              <option value="+7">🇷🇺 +7</option>
+              <option value="+20">🇪🇬 +20</option>
+              <option value="+212">🇲🇦 +212</option>
+              <option value="+213">🇩🇿 +213</option>
+              <option value="+216">🇹🇳 +216</option>
+              <option value="+90">🇹🇷 +90</option>
+              <option value="+92">🇵🇰 +92</option>
+              <option value="+62">🇮🇩 +62</option>
+            </select>
+            <div class="input-wrap" style="flex:1">
+              <span class="icon">📱</span>
+              <input type="tel" class="inp" id="reg-phone" placeholder="07XX XXX XXXX" maxlength="11" inputmode="numeric" style="direction:ltr;">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-ar="Password (6-10 أرقام)" data-en="Password (6-10 digits)">Password (6-10 أرقام)</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" class="inp" id="reg-pass" placeholder="••••••••" maxlength="10">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-ar="تأكيد Password" data-en="Confirm Password">تأكيد Password</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" class="inp" id="reg-confirm" placeholder="••••••••" maxlength="10">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-ar="Status Color" data-en="Status Color">Status Color</label>
+          <div class="color-dots">
+            <div class="color-dot dot-red selected" onclick="selectColor(this,'red')" title="أحمر"></div>
+            <div class="color-dot dot-purple" onclick="selectColor(this,'purple')" title="بنفسجي"></div>
+            <div class="color-dot dot-sky" onclick="selectColor(this,'sky')" title="سمائي"></div>
+            <div class="color-dot dot-orange" onclick="selectColor(this,'orange')" title="برتقالي"></div>
+            <div class="color-dot dot-pink" onclick="selectColor(this,'pink')" title="وردي"></div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-ar="Referral Code (optional)" data-en="Referral Code (optional)">Referral Code (optional)</label>
+          <div class="input-wrap">
+            <span class="icon">🎟️</span>
+            <input type="text" class="inp" id="reg-ref" placeholder="OXREF..." style="direction:ltr;">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="doRegister()" data-ar="Create Account" data-en="Create Account">Create Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="form-login" style="display:none;">
+        <div class="input-group">
+          <label class="input-label" data-ar="Phone Number" data-en="Phone Number">Phone Number</label>
+          <div class="phone-wrap">
+            <select class="country-select">
+              <option value="+964">🇮🇶 +964</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+1">🇺🇸 +1</option>
+            </select>
+            <div class="input-wrap" style="flex:1">
+              <span class="icon">📱</span>
+              <input type="text" class="inp" id="login-phone" placeholder="07XX XXX XXXX">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-ar="Password" data-en="Password">Password</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" class="inp" id="login-pass" placeholder="••••••••">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="doLogin()" data-ar="Login" data-en="Login">Login</button>
+        <div style="text-align:center;margin-top:16px;">
+          <button onclick="showAdminLogin()" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:'Cairo',sans-serif;">
+            🔐 <span data-ar="Admin Login" data-en="Admin Login">Admin Login</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div class="screen" id="screen-home">
+    <div class="screen-content">
+      <div class="top-bar">
+        <div class="user-info">
+          <span class="username" id="home-username">أحمد محمد</span>
+          <span class="user-level" id="home-level">🟢 V1 | Cyber Node</span>
+        </div>
+        <div class="avatar" id="home-avatar" style="border-color:var(--purple);background:linear-gradient(135deg,var(--purple),var(--sky));">أ</div>
+      </div>
+
+      <div class="glow-line"></div>
+
+      <div class="balance-card">
+        <div class="balance-label" data-ar="Total Balance" data-en="Total Balance">Total Balance</div>
+        <div class="balance-amount" id="home-balance">0.00</div>
+        <div class="balance-usdt">USDT</div>
+        <div class="balance-row">
+          <div class="bal-item">
+            <div class="val" id="home-daily">+3.00</div>
+            <div class="lbl" data-ar="Daily Profit" data-en="Daily Profit">Daily Profit</div>
+          </div>
+          <div class="bal-item">
+            <div class="val" id="home-referral">0.00</div>
+            <div class="lbl" data-ar="Referral" data-en="Referral">Referral</div>
+          </div>
+          <div class="bal-item">
+            <div class="val" id="home-charged">0.00</div>
+            <div class="lbl" data-ar="Charged" data-en="Charged">Charged</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- عداد Next Profit -->
+      <div id="next-profit-timer" style="display:none;background:linear-gradient(135deg,rgba(48,209,88,0.1),rgba(50,173,230,0.1));border:1px solid rgba(48,209,88,0.25);border-radius:12px;padding:10px 16px;text-align:center;font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px;">
+        ⏰ Next Profit: 24:00:00
+      </div>
+
+      <div class="quick-actions">
+        <div class="qa-item" onclick="showWithdrawModal()">
+          <div class="qa-icon">💸</div>
+          <div class="qa-label" data-ar="Withdraw" data-en="Withdraw">Withdraw</div>
+        </div>
+        <div class="qa-item" onclick="showChargeModal()">
+          <div class="qa-icon">⚡</div>
+          <div class="qa-label" data-ar="Charge" data-en="Charge">Charge</div>
+        </div>
+        <div class="qa-item" onclick="showReferModal()">
+          <div class="qa-icon">👥</div>
+          <div class="qa-label" data-ar="Refer" data-en="Refer">Refer</div>
+        </div>
+        <div class="qa-item" onclick="goNav('screen-profile')">
+          <div class="qa-icon">👤</div>
+          <div class="qa-label" data-ar="Profile" data-en="Profile">Profile</div>
+        </div>
+      </div>
+
+      <div class="sec-title">📊 <span>Transaction History</span></div>
+      <div id="tx-list">
+        <div style="text-align:center;padding:30px 0;color:var(--muted);font-size:13px;">No transactions yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TASKS SCREEN ===== -->
+  <div class="screen" id="screen-tasks">
+    <div class="screen-content">
+      <div style="padding:15px 0 10px;">
+        <div style="font-size:18px;font-weight:700;" data-ar="Daily Tasks" data-en="Daily Tasks">Daily Tasks</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" data-ar="Resets every 24 hours" data-en="Resets every 24 hours">Resets every 24 hours</div>
+      </div>
+
+      <div class="level-badge">
+        <div class="lv-name" id="task-level-name">V1 | Cyber Node</div>
+        <div class="lv-sub" data-ar="Tasks based on your subscription" data-en="Tasks based on your subscription">Tasks based on your subscription</div>
+      </div>
+
+      <div class="timer-badge" id="countdown">⏳ 23:45:12</div>
+
+      <!-- بانر Locked إذا ما في اشتراك -->
+      <div id="tasks-lock-banner" style="display:block;background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.3);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px;">
+        <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+        <div style="font-size:14px;font-weight:700;color:var(--red);margin-bottom:6px;">Tasks Locked</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Activate a plan to unlock daily tasks and earn profits</div>
+        <button class="btn btn-primary" onclick="goNav('screen-plans')" style="padding:10px 24px;width:auto;font-size:13px;">💎 Activate Plan Now</button>
+      </div>
+
+      <div class="task-card orange">
+        <div class="task-header">
+          <div class="task-title">Daily Verification Task</div>
+          <div class="task-reward" id="task-reward-2">+1.00 USDT</div>
+        </div>
+
+        <!-- معلومات الProfit اليومي -->
+        <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:12px;margin:12px 0;text-align:center;">
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:4px;">الProfit اليومي الكلي من الtasks</div>
+          <div id="task-daily-total" style="font-size:22px;font-weight:900;color:var(--gold);">0 USDT</div>
+        </div>
+
+        <div class="task-progress">
+          <div class="task-bar" id="bar2" style="width:0%;background:linear-gradient(90deg,var(--orange),var(--red))"></div>
+        </div>
+        <div class="task-footer" style="margin-top:10px;">
+          <div class="task-count" id="count2">0 / 3 tasks</div>
+        </div>
+
+        <!-- زر إكمال كبير وواضح -->
+        <button id="btn2" onclick="doTask(2)" style="
+          width:100%; margin-top:14px; padding:16px;
+          background:linear-gradient(135deg,var(--orange),var(--red));
+          color:white; border:none; border-radius:14px;
+          font-family:'Cairo',sans-serif; font-size:17px; font-weight:700;
+          cursor:pointer; transition:all 0.3s;
+          box-shadow:0 6px 20px rgba(255,159,10,0.4);
+          letter-spacing:1px;
+        ">
+          ✅ Complete Daily Task
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PLANS SCREEN ===== -->
+  <div class="screen" id="screen-plans">
+    <div class="screen-content">
+      <div style="padding:15px 0 10px;">
+        <div style="font-size:18px;font-weight:700;" data-ar="Plans & Subscriptions" data-en="Plans & Subscriptions">Plans & Subscriptions</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" data-ar="Smart Cloud Generator" data-en="Smart Cloud Generator">Smart Cloud Generator</div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-title">🤝 <span data-ar="Referral Reward" data-en="Referral Reward">Referral Reward</span></div>
+        <div class="ref-levels">
+          <div class="ref-level">
+            <div class="pct">9%</div>
+            <div class="gen" data-ar="Gen 1" data-en="Gen 1">Gen 1</div>
+          </div>
+          <div class="ref-level">
+            <div class="pct">6%</div>
+            <div class="gen" data-ar="Gen 2" data-en="Gen 2">Gen 2</div>
+          </div>
+          <div class="ref-level">
+            <div class="pct">3%</div>
+            <div class="gen" data-ar="Gen 3" data-en="Gen 3">Gen 3</div>
+          </div>
+        </div>
+        <div class="ref-code-box">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;" data-ar="Your Referral Code" data-en="Your Referral Code">Your Referral Code</div>
+            <div class="ref-code" id="my-ref-code">OX-A7B3K</div>
+          </div>
+          <button class="copy-btn" onclick="copyRefCode()" data-ar="Copy" data-en="Copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="sec-title">💎 <span data-ar="Investment Plans" data-en="Investment Plans">Investment Plans</span></div>
+
+      <div class="plan-card plan-v1" onclick="activatePlan('V1','Cyber Node',30,2,3,1080)">
+        <div class="plan-badge">🟢 V1</div>
+        <div class="plan-name">Cyber Node</div>
+        <div class="plan-grid">
+          <div class="plan-stat">
+            <div class="ps-val">30 USDT</div>
+            <div class="ps-lbl" data-ar="Activation" data-en="Activation">Activation</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--gold);">+2 🎁</div>
+            <div class="ps-lbl" data-ar="مكافأة فورية" data-en="Instant Bonus">مكافأة فورية</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--green);">3 / يوم</div>
+            <div class="ps-lbl" data-ar="Daily Profit" data-en="Daily Profit">Daily Profit</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val">1080</div>
+            <div class="ps-lbl" data-ar="الهدف الإجمالي" data-en="Total Target">الهدف الإجمالي</div>
+          </div>
+        </div>
+        <button class="plan-activate" data-ar="Activate Plan" data-en="Activate Plan">Activate Plan</button>
+      </div>
+
+      <div class="plan-card plan-v2" onclick="activatePlan('V2','Crypto Shield',90,5,6,2160)">
+        <div class="plan-badge">🔵 V2</div>
+        <div class="plan-name">Crypto Shield</div>
+        <div class="plan-grid">
+          <div class="plan-stat">
+            <div class="ps-val">90 USDT</div>
+            <div class="ps-lbl" data-ar="Activation" data-en="Activation">Activation</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--gold);">+5 🎁</div>
+            <div class="ps-lbl" data-ar="مكافأة فورية" data-en="Instant Bonus">مكافأة فورية</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--green);">6 / يوم</div>
+            <div class="ps-lbl" data-ar="Daily Profit" data-en="Daily Profit">Daily Profit</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val">2160</div>
+            <div class="ps-lbl" data-ar="الهدف الإجمالي" data-en="Total Target">الهدف الإجمالي</div>
+          </div>
+        </div>
+        <button class="plan-activate" data-ar="Activate Plan" data-en="Activate Plan">Activate Plan</button>
+      </div>
+
+      <div class="plan-card plan-v3" onclick="activatePlan('V3','Quantum Core',180,10,12,4320)">
+        <div class="plan-badge">🟣 V3</div>
+        <div class="plan-name">Quantum Core</div>
+        <div class="plan-grid">
+          <div class="plan-stat">
+            <div class="ps-val">180 USDT</div>
+            <div class="ps-lbl" data-ar="Activation" data-en="Activation">Activation</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--gold);">+10 🎁</div>
+            <div class="ps-lbl" data-ar="مكافأة فورية" data-en="Instant Bonus">مكافأة فورية</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--green);">12 / يوم</div>
+            <div class="ps-lbl" data-ar="Daily Profit" data-en="Daily Profit">Daily Profit</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val">4320</div>
+            <div class="ps-lbl" data-ar="الهدف الإجمالي" data-en="Total Target">الهدف الإجمالي</div>
+          </div>
+        </div>
+        <button class="plan-activate" data-ar="Activate Plan" data-en="Activate Plan">Activate Plan</button>
+      </div>
+
+      <div class="plan-card plan-v4" onclick="activatePlan('V4','Phantom Protocol',270,18,20,6480)">
+        <div class="plan-badge">🟠 V4</div>
+        <div class="plan-name">Phantom Protocol</div>
+        <div class="plan-grid">
+          <div class="plan-stat">
+            <div class="ps-val">270 USDT</div>
+            <div class="ps-lbl" data-ar="Activation" data-en="Activation">Activation</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--gold);">+18 🎁</div>
+            <div class="ps-lbl" data-ar="مكافأة فورية" data-en="Instant Bonus">مكافأة فورية</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val" style="color:var(--green);">20 / يوم</div>
+            <div class="ps-lbl" data-ar="Daily Profit" data-en="Daily Profit">Daily Profit</div>
+          </div>
+          <div class="plan-stat">
+            <div class="ps-val">6480</div>
+            <div class="ps-lbl" data-ar="الهدف الإجمالي" data-en="Total Target">الهدف الإجمالي</div>
+          </div>
+        </div>
+        <button class="plan-activate" data-ar="Activate Plan" data-en="Activate Plan">Activate Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE SCREEN ===== -->
+  <div class="screen" id="screen-profile">
+    <div class="screen-content">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar-big">أ</div>
+        <div class="profile-name" id="profile-name">أحمد محمد</div>
+        <div class="profile-id" id="profile-uid">ID: OX-20250001</div>
+        <div style="margin-top:8px;">
+          <span class="user-level" id="profile-level">🟢 V1 | Cyber Node</span>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="pstat">
+          <div class="pv" style="color:var(--green);" id="ps-total">0.00</div>
+          <div class="pl" data-ar="إجمالي الأرباح" data-en="Total Earnings">إجمالي الأرباح</div>
+        </div>
+        <div class="pstat">
+          <div class="pv" style="color:var(--purple);" id="ps-refs">0</div>
+          <div class="pl" data-ar="المُحالون" data-en="Referrals">المُحالون</div>
+        </div>
+        <div class="pstat">
+          <div class="pv" style="color:var(--orange);" id="ps-days">0</div>
+          <div class="pl" data-ar="Active Days" data-en="Active Days">Active Days</div>
+        </div>
+      </div>
+
+      <!-- سجل النشاط -->
+      <div style="margin-top:16px;">
+        <div class="sec-title">📋 Activity Log</div>
+        <div id="user-activity-log" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No activity yet</div>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="showChargeModal()">
+        <div class="menu-left">
+          <div class="menu-icon" style="background:rgba(50,173,230,0.15);">⚡</div>
+          <div class="menu-title" data-ar="Charge Balance (USDT)" data-en="Charge Balance (USDT)">Charge Balance (USDT)</div>
+        </div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+      <div class="menu-item" onclick="showWithdrawModal()">
+        <div class="menu-left">
+          <div class="menu-icon" style="background:rgba(255,159,10,0.15);">💸</div>
+          <div class="menu-title" data-ar="Withdraw Profits" data-en="Withdraw Earnings">Withdraw Profits</div>
+        </div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+      <div class="menu-item" onclick="showReferModal()">
+        <div class="menu-left">
+          <div class="menu-icon" style="background:rgba(191,90,242,0.15);">👥</div>
+          <div class="menu-title" data-ar="Referral Code" data-en="Referral Code">Referral Code</div>
+        </div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+      <div class="menu-item" onclick="goNav('screen-products')">
+        <div class="menu-left">
+          <div class="menu-icon" style="background:rgba(255,45,85,0.15);">🛍️</div>
+          <div class="menu-title" data-ar="المتجر" data-en="Store">المتجر</div>
+        </div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+      <div class="menu-item" onclick="logout()">
+        <div class="menu-left">
+          <div class="menu-icon" style="background:rgba(255,45,85,0.1);">🚪</div>
+          <div class="menu-title" style="color:var(--red);" data-ar="Logout" data-en="Logout">Logout</div>
+        </div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRODUCTS SCREEN ===== -->
+  <div class="screen" id="screen-products">
+    <div class="screen-content">
+      <div style="display:flex;align-items:center;gap:12px;padding:15px 0 15px;">
+        <button onclick="goNav('screen-profile')" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;">‹</button>
+        <div style="font-size:18px;font-weight:700;" data-ar="المتجر" data-en="Store">المتجر</div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">📱</div>
+        <div class="product-body">
+          <div class="product-badge" data-ar="إلكترونيات" data-en="Electronics">إلكترونيات</div>
+          <div class="product-name" data-ar="هاتف ذكي 5G" data-en="5G Smartphone">هاتف ذكي 5G</div>
+          <div class="product-desc" data-ar="أحدث الهواتف الذكية بتقنية 5G ومعالج قوي" data-en="Latest 5G smartphone with powerful processor">أحدث الهواتف الذكية بتقنية 5G ومعالج قوي</div>
+          <div class="product-price">580 USDT</div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">💻</div>
+        <div class="product-body">
+          <div class="product-badge" data-ar="إلكترونيات" data-en="Electronics">إلكترونيات</div>
+          <div class="product-name" data-ar="لابتوب للأعمال" data-en="Business Laptop">لابتوب للأعمال</div>
+          <div class="product-desc" data-ar="جهاز محمول قوي للعمل والترفيه" data-en="Powerful portable for work and entertainment">جهاز محمول قوي للعمل والترفيه</div>
+          <div class="product-price">850 USDT</div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">⌚</div>
+        <div class="product-body">
+          <div class="product-badge" data-ar="إكسسوارات" data-en="Accessories">إكسسوارات</div>
+          <div class="product-name" data-ar="ساعة ذكية" data-en="Smart Watch">ساعة ذكية</div>
+          <div class="product-desc" data-ar="ساعة متطورة بمميزات صحية متكاملة" data-en="Advanced health monitoring smart watch">ساعة متطورة بمميزات صحية متكاملة</div>
+          <div class="product-price">120 USDT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN SCREEN ===== -->
+  <div class="screen" id="screen-admin">
+    <div class="screen-content">
+      <div style="display:flex;align-items:center;gap:12px;padding:15px 0 10px;">
+        <button onclick="logout()" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;">‹</button>
+        <div style="font-size:18px;font-weight:700;" data-ar="لوحة التحكم" data-en="Admin Panel">لوحة التحكم</div>
+      </div>
+
+      <div class="admin-header">
+        <div class="admin-title">⚡ OX ADMIN</div>
+        <div class="admin-sub" data-ar="Welcome في لوحة المشرف" data-en="Welcome to Admin Panel">Welcome في لوحة المشرف</div>
+      </div>
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <div class="av" style="color:var(--sky);">24</div>
+          <div class="al" data-ar="Total Users" data-en="Total Users">Total Users</div>
+        </div>
+        <div class="admin-stat">
+          <div class="av" style="color:var(--green);">18</div>
+          <div class="al" data-ar="نشطون" data-en="Active">نشطون</div>
+        </div>
+        <div class="admin-stat">
+          <div class="av" style="color:var(--orange);">5</div>
+          <div class="al" data-ar="طلبات سحب" data-en="Withdraw Requests">طلبات سحب</div>
+        </div>
+        <div class="admin-stat">
+          <div class="av" style="color:var(--purple);">2,450</div>
+          <div class="al" data-ar="Total USDT" data-en="Total USDT">Total USDT</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;background:var(--dark2);border-radius:12px;padding:5px;">
+        <button class="auth-tab active" onclick="adminTab('users')" id="atab-users" style="font-size:12px;">👥 Users</button>
+        <button class="auth-tab" onclick="adminTab('charges')" id="atab-charges" style="font-size:12px;">⚡ Charges<span id="charge-count-badge" style="color:var(--orange);"></span></button>
+        <button class="auth-tab" onclick="adminTab('withdraws')" id="atab-withdraws" style="font-size:12px;">💸 Withdrawals</button>
+      </div>
+
+      <!-- Users -->
+      <div id="admin-users-pane">
+        <div id="admin-users-list">
+          <div style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">📭 No users yet</div>
+        </div>
+      </div>
+
+      <!-- Charges -->
+      <div id="admin-charges-pane" style="display:none;">
+        <div style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">📭 لا توجد طلبات شحن بعد</div>
+      </div>
+
+      <!-- Withdrawals -->
+      <div id="admin-withdraws-pane" style="display:none;">
+        <div class="withdraw-req">
+          <div class="wr-header">
+            <div class="wr-user">أحمد علي | OX-20250001</div>
+            <div class="wr-amount">45.00 USDT</div>
+          </div>
+          <div class="wr-details">0x1a2b3c4d5e6f...7890 | TRC20 | 2025-01-06</div>
+          <div class="wr-actions">
+            <button class="wr-approve" onclick="approveWithdraw(this)">✓ قبول</button>
+            <button class="wr-reject" onclick="rejectWithdraw(this)">✗ Reject</button>
+          </div>
+        </div>
+        <div class="withdraw-req">
+          <div class="wr-header">
+            <div class="wr-user">سارة أحمد | OX-20250003</div>
+            <div class="wr-amount">120.00 USDT</div>
+          </div>
+          <div class="wr-details">0xabcdef123456...9012 | TRC20 | 2025-01-06</div>
+          <div class="wr-actions">
+            <button class="wr-approve" onclick="approveWithdraw(this)">✓ قبول</button>
+            <button class="wr-reject" onclick="rejectWithdraw(this)">✗ Reject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <div class="nav-item active" id="nav-home" onclick="goNav('screen-home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label" data-ar="Home" data-en="Home">Home</div>
+    </div>
+    <div class="nav-item" id="nav-tasks" onclick="goNav('screen-tasks')">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label" data-ar="الtasks" data-en="Tasks">الtasks</div>
+    </div>
+    <div class="nav-item" id="nav-plans" onclick="goNav('screen-plans')">
+      <div class="nav-icon">💎</div>
+      <div class="nav-label" data-ar="Plans" data-en="Plans">Plans</div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="goNav('screen-profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label" data-ar="Profile" data-en="Profile">Profile</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ====== STATE ======
+let state = {
+  lang: 'en',
+  loggedIn: false,
+  isAdmin: false,
+  user: {},
+  selectedColor: 'red',
+  tasks: { t1: 0, t2: 0, t3: 0 },
+  taskMax: { t1: 5, t2: 3, t3: 2 },
+  balance: 0
+};
+
+// ====== SHARED REQUESTS STORE ======
+let chargeRequests = [];
+let withdrawRequests = [];
+let reqIdCounter = 1;
+
+// ====== PARTICLES ======
+(function() {
+  const bg = document.getElementById('particles-bg');
+  const colors = ['#bf5af2','#32ade6','#ff9f0a','#ff6b9d','#ff2d55'];
+  for(let i=0;i<25;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*6+3;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*15+10}s;animation-delay:-${Math.random()*20}s;`;
+    bg.appendChild(p);
+  }
+})();
+
+// ====== LANGUAGE ======
+function toggleLang() {
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  applyLang();
+}
+function applyLang() {
+  const l = state.lang;
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    el.textContent = l === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+  });
+  document.querySelectorAll('[data-ar-ph]').forEach(el => {
+    el.placeholder = l === 'ar' ? el.getAttribute('data-ar-ph') : el.getAttribute('data-en-ph');
+  });
+}
+
+// ====== TOAST ======
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ====== MODAL ======
+function showModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// ====== AUTH ======
+function switchAuth(tab) {
+  document.getElementById('form-register').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('form-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+}
+
+function selectColor(el, color) {
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('selected'));
+  el.classList.add('selected'); state.selectedColor = color;
+}
+
+function doRegister() {
+  const phone = document.getElementById('reg-phone').value.trim().replace(/\s+/g, '');
+  const cc = document.getElementById('countryCode').value;
+  const pass = document.getElementById('reg-pass').value;
+  const confirm = document.getElementById('reg-confirm').value;
+  const refCode = document.getElementById('reg-ref').value.trim();
+  if(!phone){ toast('❌ Enter phone number'); return; }
+  if(!/^\d{10,11}$/.test(phone)){ toast('❌ Phone must be 10 or 11 digits'); return; }
+  if(pass.length < 6 || pass.length > 10){ toast('❌ Password must be 6-10 digits'); return; }
+  if(!/^\d+$/.test(pass)){ toast('❌ Password must be numbers only'); return; }
+  if(pass !== confirm){ toast('❌ Passwords do not match'); return; }
+
+  const fullPhone = cc + phone;
+
+  // تحقق إذا الرقم مسجل مسبقاً
+  const existing = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  if(existing[fullPhone]){ toast('❌ This number is already registered'); return; }
+
+  const uid = 'OX-' + Date.now().toString().slice(-8);
+  const newUser = {
+    phone: fullPhone,
+    pass: pass,
+    color: state.selectedColor,
+    name: phone, // Username = رقمه حتى يغيره
+    uid: uid,
+    level: 'V1', planName: 'Cyber Node',
+    planActive: false,
+    balance: 0,
+    daily: 0,
+    refs: 0,
+    days: 1,
+    refCode: 'OX-' + uid.slice(-5).toUpperCase(),
+    refBy: refCode || '',
+    regDate: new Date().toLocaleDateString()
+  };
+
+  existing[fullPhone] = newUser;
+  localStorage.setItem('ox_users', JSON.stringify(existing));
+
+  state.user = {...newUser};
+  state.balance = 0;
+  state.loggedIn = true;
+  enterApp();
+  toast('✅ Account created successfully!');
+}
+
+function doLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const cc = document.querySelector('#form-login .country-select').value;
+  const pass = document.getElementById('login-pass').value;
+  if(!phone || !pass){ toast('❌ Enter your details'); return; }
+
+  const fullPhone = cc + phone;
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  const found = users[fullPhone];
+
+  if(!found){ toast('❌ Account not found, please register'); return; }
+  if(found.pass !== pass){ toast('❌ Incorrect password'); return; }
+
+  state.user = {...found};
+  state.balance = found.balance || 0;
+  state.loggedIn = true;
+  enterApp();
+  toast('✅ Welcome ' + (found.name || found.phone));
+}
+
+function showAdminLogin() {
+  showModal(`
+    <div class="modal-title">🔐 Admin Login</div>
+    <div class="input-group">
+      <label class="input-label">Username</label>
+      <div class="input-wrap"><span class="icon">👤</span><input type="text" class="inp" id="admin-user" placeholder="admin" style="direction:ltr;"></div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="input-wrap"><span class="icon">🔒</span><input type="password" class="inp" id="admin-pass" placeholder="••••••••"></div>
+    </div>
+    <button class="btn btn-primary" onclick="adminLogin()" style="margin-top:8px;">Login</button>
+  `);
+}
+
+function adminLogin() {
+  const u = document.getElementById('admin-user').value;
+  const p = document.getElementById('admin-pass').value;
+  if(u==='admin' && p==='admin123') {
+    state.isAdmin = true; closeModal();
+    document.getElementById('bottom-nav').style.display = 'none';
+    goScreen('screen-admin');
+  } else { toast('❌ Incorrect credentials'); }
+}
+
+function enterApp() {
+  taskDone = {2:0};
+  calcAccumulatedProfit();
+  updateHomeUI();
+  refreshTasksLockUI();
+  updateTaskRewardsUI();
+  loadTaskProgress();
+  refreshTxList();
+  document.getElementById('bottom-nav').style.display = 'flex';
+  goScreen('screen-home');
+}
+
+function logout() {
+  taskDone = {2:0}; // تصفير الtasks عند الخروج
+  state.loggedIn = false; state.isAdmin = false;
+  document.getElementById('bottom-nav').style.display = 'none';
+  goScreen('screen-auth');
+}
+
+// ====== UI ======
+function updateHomeUI() {
+  const u = state.user;
+  const colorMap = {red:'var(--red)',purple:'var(--purple)',sky:'var(--sky)',orange:'var(--orange)',pink:'var(--pink)'};
+  const c = colorMap[u.color] || 'var(--purple)';
+  document.getElementById('home-username').textContent = u.name || 'مستخدم';
+  document.getElementById('home-level').textContent = `💎 ${u.level} | ${u.planName}`;
+  document.getElementById('home-avatar').style.background = `linear-gradient(135deg,${c},var(--sky))`;
+  document.getElementById('home-avatar').textContent = (u.name||'م')[0];
+  document.getElementById('home-balance').textContent = state.balance.toFixed(2);
+  document.getElementById('home-daily').textContent = '+' + u.daily + '.00';
+  document.getElementById('home-referral').textContent = '0.00';
+  document.getElementById('home-charged').textContent = state.balance.toFixed(2);
+  document.getElementById('profile-name').textContent = u.name;
+  document.getElementById('profile-uid').textContent = 'ID: ' + u.uid;
+  document.getElementById('profile-level').textContent = `💎 ${u.level} | ${u.planName}`;
+  document.getElementById('profile-avatar-big').textContent = (u.name||'م')[0];
+  document.getElementById('ps-total').textContent = state.balance.toFixed(2);
+  document.getElementById('ps-refs').textContent = u.refs || 0;
+  document.getElementById('ps-days').textContent = u.days || 1;
+  document.getElementById('my-ref-code').textContent = 'OX-' + (u.uid||'').slice(-5).toUpperCase();
+  document.getElementById('task-level-name').textContent = `${u.level} | ${u.planName}`;
+
+  // أظهر/أخفِ عداد الProfit
+  const timerEl = document.getElementById('next-profit-timer');
+  if (timerEl) timerEl.style.display = u.planActive ? 'block' : 'none';
+}
+
+// ====== TRANSACTION LOG ======
+function addTx(type, title, amount, status) {
+  const uid = state.user.uid;
+  if(!uid) return;
+  const key = 'ox_tx_' + uid;
+  const txs = JSON.parse(localStorage.getItem(key) || '[]');
+  txs.unshift({
+    type, title, amount,
+    status: status || 'done',
+    date: new Date().toLocaleString()
+  });
+  // احتفظ بآخر 50 معاملة
+  if(txs.length > 50) txs.pop();
+  localStorage.setItem(key, JSON.stringify(txs));
+  refreshTxList();
+}
+
+function refreshTxList() {
+  const list = document.getElementById('tx-list');
+  if(!list) return;
+  const uid = state.user.uid;
+  if(!uid) return;
+  const txs = JSON.parse(localStorage.getItem('ox_tx_' + uid) || '[]');
+  if(txs.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px 0;color:var(--muted);font-size:13px;">No transactions yet</div>`;
+    return;
+  }
+  const icons = { charge: '⚡', withdraw: '💸', task: '✅', profit: '💰', plan: '💎', referral: '👥' };
+  const colors = { charge: 'rgba(50,173,230,0.15)', withdraw: 'rgba(255,45,85,0.15)', task: 'rgba(48,209,88,0.15)', profit: 'rgba(255,214,10,0.15)', plan: 'rgba(191,90,242,0.15)', referral: 'rgba(255,159,10,0.15)' };
+  const statusColor = { done: 'var(--green)', pending: 'var(--orange)', rejected: 'var(--red)' };
+  const statusLabel = { done: '✅', pending: '⏳ Pending', rejected: '❌ Rejected' };
+
+  list.innerHTML = txs.map(tx => `
+    <div class="tx-item">
+      <div class="tx-left">
+        <div class="tx-icon" style="background:${colors[tx.type]||'rgba(255,255,255,0.1)'};">${icons[tx.type]||'📋'}</div>
+        <div>
+          <div class="tx-title">${tx.title}</div>
+          <div class="tx-date">${tx.date} <span style="color:${statusColor[tx.status]||'var(--muted)'};">${statusLabel[tx.status]||''}</span></div>
+        </div>
+      </div>
+      <div class="tx-amount ${tx.amount >= 0 ? 'pos' : 'neg'}">${tx.amount >= 0 ? '+' : ''}${tx.amount.toFixed(2)}</div>
+    </div>`).join('');
+}
+
+// تحديث حالة طلب سحب في سجل المستخدم
+function updateWithdrawTxStatus(uid, amount, newStatus) {
+  const key = 'ox_tx_' + uid;
+  const txs = JSON.parse(localStorage.getItem(key) || '[]');
+  const tx = txs.find(t => t.type === 'withdraw' && t.status === 'pending' && Math.abs(t.amount - (-amount)) < 0.01);
+  if(tx) {
+    tx.status = newStatus;
+    localStorage.setItem(key, JSON.stringify(txs));
+  }
+  if(state.loggedIn && state.user.uid === uid) refreshTxList();
+}
+function goNav(screenId) {
+  goScreen(screenId);
+  ['home','tasks','plans','profile'].forEach(n => {
+    const el = document.getElementById('nav-'+n);
+    if(el) el.classList.toggle('active', screenId === 'screen-'+n);
+  });
+}
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ====== TASKS ======
+let taskDone = {2:0};
+const taskMaxArr = {2:3};
+
+function saveTaskProgress() {
+  if(!state.user.uid) return;
+  const key = 'ox_tasks_' + state.user.uid;
+  localStorage.setItem(key, JSON.stringify({ taskDone, savedAt: Date.now() }));
+}
+
+function loadTaskProgress() {
+  if(!state.user.uid) return;
+  const key = 'ox_tasks_' + state.user.uid;
+  const saved = JSON.parse(localStorage.getItem(key) || 'null');
+  if(!saved) { refreshTasksLockUI(); return; }
+  const elapsed = Date.now() - (saved.savedAt || 0);
+  const ms24h = 24 * 60 * 60 * 1000;
+  if(elapsed < ms24h) {
+    taskDone = saved.taskDone || {2:0};
+  } else {
+    taskDone = {2:0};
+    saveTaskProgress();
+  }
+  // تحديث شريط التقدم
+  Object.keys(taskMaxArr).forEach(n => {
+    n = parseInt(n);
+    const done = taskDone[n] || 0;
+    const max = taskMaxArr[n];
+    const bar = document.getElementById('bar'+n);
+    const count = document.getElementById('count'+n);
+    if(bar) bar.style.width = (done/max*100)+'%';
+    if(count) count.textContent = `${done} / ${max} tasks`;
+  });
+  // تطبيق القفل بشكل صحيح
+  refreshTasksLockUI();
+}
+
+function updateTaskRewardsUI() {
+  const daily = getDailyProfit();
+  const rewardPerTask = daily > 0 ? (daily / taskMaxArr[2]).toFixed(2) : '1.00';
+  const el = document.getElementById('task-reward-2');
+  if(el) el.textContent = `+${rewardPerTask} USDT / task`;
+  const total = document.getElementById('task-daily-total');
+  if(total) total.textContent = `${daily > 0 ? daily : 3} USDT`;
+}
+
+function doTask(n) {
+  // تأكد مزدوج — لا tasks بدون باقة مفعّلة
+  if(!state.user.planActive) {
+    showModal(`
+      <div style="text-align:center;padding:16px 0 8px;">
+        <div style="font-size:50px;margin-bottom:12px;">🔒</div>
+        <div style="font-size:17px;font-weight:700;color:var(--red);margin-bottom:8px;">Plan not activated</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">يجب تفعيل باقة اشتراك أولاً لكي تتمكن من إكمال الtasks وكسب الأرباح</div>
+        <button class="btn btn-primary" onclick="closeModal();goNav('screen-plans')" style="margin-bottom:8px;">💎 Subscribe Now</button>
+        <button class="btn" onclick="closeModal()" style="background:var(--dark3);color:var(--muted);">Later</button>
+      </div>
+    `);
+    refreshTasksLockUI();
+    return;
+  }
+  if(taskDone[n] >= taskMaxArr[n]) return;
+
+  const daily = getDailyProfit();
+  const rewardPerTask = daily > 0 ? daily / taskMaxArr[n] : 1;
+
+  taskDone[n]++;
+  const pct = (taskDone[n]/taskMaxArr[n])*100;
+  document.getElementById('bar'+n).style.width = pct+'%';
+  document.getElementById('count'+n).textContent = `${taskDone[n]} / ${taskMaxArr[n]} tasks`;
+  state.balance += rewardPerTask;
+  document.getElementById('home-balance').textContent = state.balance.toFixed(2);
+  document.getElementById('ps-total').textContent = state.balance.toFixed(2);
+  saveCurrentUser();
+  saveTaskProgress();
+
+  if(taskDone[n] >= taskMaxArr[n]) {
+    document.getElementById('btn'+n).disabled = true;
+    refreshTasksLockUI();
+    addLog('task', `All tasks completed! +${daily} USDT earned today`);
+    toast(`🎉 All tasks completed! +${daily} USDT`);
+  } else {
+    refreshTasksLockUI();
+    addLog('task', `Task completed! +${rewardPerTask.toFixed(2)} USDT`);
+    toast(`✅ Task completed! +${rewardPerTask.toFixed(2)} USDT`);
+  }
+}
+
+function refreshTasksLockUI() {
+  const locked = !state.user.planActive;
+  const lockBanner = document.getElementById('tasks-lock-banner');
+  if(lockBanner) lockBanner.style.display = locked ? 'block' : 'none';
+  const btn = document.getElementById('btn2');
+  if(btn) {
+    const done = taskDone[2] >= taskMaxArr[2];
+    btn.disabled = locked || done;
+    if(locked) {
+      btn.style.background = '#2a2a3e';
+      btn.style.color = 'var(--muted)';
+      btn.style.boxShadow = 'none';
+      btn.textContent = '🔒 Locked — Activate a plan first';
+    } else if(done) {
+      btn.style.background = 'rgba(48,209,88,0.2)';
+      btn.style.color = 'var(--green)';
+      btn.style.boxShadow = 'none';
+      btn.textContent = '✅ أكملت tasks اليوم!';
+    } else {
+      btn.style.background = 'linear-gradient(135deg,var(--orange),var(--red))';
+      btn.style.color = 'white';
+      btn.style.boxShadow = '0 6px 20px rgba(255,159,10,0.4)';
+      btn.textContent = '✅ Complete Daily Task';
+    }
+  }
+}
+
+// Countdown
+function startCountdown() {
+  let h=23,m=45,s=12;
+  setInterval(()=>{
+    s--; if(s<0){s=59;m--;} if(m<0){m=59;h--;} if(h<0){h=23;m=59;s=59;taskDone={1:0,2:0,3:0};resetTasks();}
+    document.getElementById('countdown').textContent = `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  },1000);
+}
+function resetTasks() {
+  taskDone = {2:0};
+  document.getElementById('bar2').style.width='0%';
+  document.getElementById('count2').textContent='0 / 3 tasks';
+  document.getElementById('btn2').disabled=false;
+  saveTaskProgress();
+}
+startCountdown();
+
+// ====== PLANS ======
+function activatePlan(v, name, cost, bonus, daily, target) {
+  if(state.balance < cost) { toast('❌ Insufficient balance, please charge'); return; }
+  showModal(`
+    <div class="modal-title">💎 تفعيل ${v} | ${name}</div>
+    <div style="text-align:center;margin:20px 0;">
+      <div style="font-size:40px;margin-bottom:12px;">🚀</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:16px;">Activation Cost: <b style="color:var(--orange)">${cost} USDT</b></div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:16px;">Deposit Bonus: <b style="color:var(--gold)">+${bonus} USDT 🎁</b></div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:24px;">Daily Profit: <b style="color:var(--green)">${daily} USDT/يوم</b></div>
+    </div>
+    <button class="btn btn-primary" onclick="confirmPlan('${v}','${name}',${cost},${bonus},${daily})">✅ Confirm Activation</button>
+    <button class="btn" onclick="closeModal()" style="margin-top:8px;background:var(--dark2);color:var(--muted);">Cancel</button>
+  `);
+}
+function confirmPlan(v, name, cost, bonus, daily) {
+  const dailyNum = parseFloat(daily);
+  state.balance = state.balance - cost + bonus;
+  state.user.level = v;
+  state.user.planName = name;
+  state.user.daily = dailyNum;
+  state.user.planActive = true;
+  state.user.lastSeen = Date.now();
+  state.user.lastDailyProfit = Date.now();
+  state.user.balance = state.balance;
+  saveCurrentUser();
+  addTx('plan', `Plan Activated: ${v} | ${name}`, bonus, 'done');
+  const REF_BONUS = { 'V1': 2, 'V2': 5, 'V3': 10, 'V4': 20 };
+  const refBy = state.user.refBy;
+  if(refBy && !state.user.refBonusPaid) {
+    const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+    const referrer = Object.values(users).find(u => u.refCode === refBy);
+    if(referrer) {
+      const refBonus = REF_BONUS[v] || 2;
+      referrer.balance = (referrer.balance || 0) + refBonus;
+      referrer.refs = (referrer.refs || 0) + 1;
+      users[referrer.phone] = referrer;
+      localStorage.setItem('ox_users', JSON.stringify(users));
+      state.user.refBonusPaid = true;
+      saveCurrentUser();
+      toast(`🎉 Activated ${v} | ${name}\n👥 Referrer received +${refBonus} USDT!`);
+    } else {
+      toast(`🎉 Activated ${v} | ${name} — Daily profit: ${dailyNum} USDT`);
+    }
+  } else {
+    toast(`🎉 Activated ${v} | ${name} — Daily profit: ${dailyNum} USDT`);
+  }
+
+  closeModal();
+  updateHomeUI();
+  refreshTasksLockUI();
+  updateTaskRewardsUI();
+}
+
+// حفظ بيانات المستخدم الحالي
+function saveCurrentUser() {
+  if(!state.user.phone) return;
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  users[state.user.phone] = {...state.user, balance: state.balance};
+  localStorage.setItem('ox_users', JSON.stringify(users));
+}
+
+// ====== CHARGE MODAL ======
+function showChargeModal() {
+  // Check pending
+  const pending = chargeRequests.find(r => r.uid === state.user.uid && r.status === 'pending');
+  if(pending) {
+    showModal(`
+      <div class="modal-title">⚡ حالة طلب Charges</div>
+      <div style="text-align:center;padding:20px 0 12px;">
+        <div style="font-size:50px;margin-bottom:10px;">⏳</div>
+        <div style="font-size:16px;font-weight:700;color:var(--orange);margin-bottom:6px;">طلبك Under Review</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">ينتظر Approve الإدارة</div>
+        <div style="background:var(--dark3);border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:18px;font-weight:700;color:var(--gold)">${pending.amount.toFixed(2)} USDT</span>
+            <span style="font-size:12px;color:var(--muted);margin-top:4px;">المبلغ</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:12px;color:var(--muted)">${pending.date}</span>
+            <span style="font-size:12px;color:var(--muted)">التاريخ</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;background:rgba(255,159,10,0.1);border:1px solid rgba(255,159,10,0.3);border-radius:10px;padding:10px;font-size:12px;color:var(--orange);">
+          بعد Approve الإدارة سيُضاف المبلغ لرصيدك فوراً
+        </div>
+      </div>
+      <button class="btn" onclick="closeModal()" style="background:var(--dark3);color:var(--muted);">إغلاق</button>
+    `);
+    return;
+  }
+
+  showModal(`
+    <div class="modal-title">⚡ Charge Balance</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;text-align:center;">أرسل USDT (TRC20) إلى العنوان التالي ثم ارفع صورة التأكيد</div>
+    <div class="wallet-addr">
+      <span style="flex:1;word-break:break-all;font-size:10px;">0xbbc0ed2c9a69938b62c1087517cde81d36fa6b01</span>
+      <button class="copy-btn" onclick="copyWallet()">Copy</button>
+    </div>
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept="image/*" onchange="previewImg(this)">
+      <div class="ub-icon">📸</div>
+      <div class="ub-text">ارفع صورة تأكيد Charges</div>
+    </div>
+    <img id="preview-img" class="uploaded-img">
+    <div class="input-group" style="margin-top:12px;">
+      <label class="input-label">المبلغ (USDT)</label>
+      <div class="input-wrap"><span class="icon">💰</span><input type="number" class="inp" id="charge-amount" placeholder="0.00" style="direction:ltr;"></div>
+    </div>
+    <button class="btn btn-primary" onclick="submitCharge()" style="margin-top:8px;">📨 إرسال طلب Charges</button>
+  `);
+}
+
+function copyWallet() {
+  navigator.clipboard.writeText('0xbbc0ed2c9a69938b62c1087517cde81d36fa6b01').then(()=>toast('✅ تم نسخ العنوان!'));
+}
+function previewImg(input) {
+  if(input.files&&input.files[0]){
+    const reader=new FileReader();
+    reader.onload=e=>{const img=document.getElementById('preview-img');img.src=e.target.result;img.style.display='block';};
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+function submitCharge() {
+  const amt = parseFloat(document.getElementById('charge-amount').value)||0;
+  if(amt <= 0){ toast('❌ Enter amount'); return; }
+  const req = {
+    id: reqIdCounter++,
+    user: state.user.name || state.user.phone,
+    uid: state.user.uid,
+    amount: amt,
+    date: new Date().toLocaleString(),
+    status: 'pending'
+  };
+  chargeRequests.push(req);
+  refreshAdminCharges();
+  addTx('charge', amt, 'pending', `Charge Request: ${amt.toFixed(2)} USDT`);
+  closeModal();
+  toast('📨 Charge request submitted, awaiting admin approval');
+}
+
+function approveCharge(id) {
+  const req = chargeRequests.find(r => r.id === id);
+  if(!req || req.status !== 'pending') return;
+  req.status = 'approved';
+  // أضف tx للمستخدم المعني
+  const txKey = 'ox_tx_' + req.uid;
+  const txs = JSON.parse(localStorage.getItem(txKey) || '[]');
+  txs.unshift({ type:'charge', title:`Charge Approved`, amount: req.amount, status:'done', date: new Date().toLocaleString() });
+  localStorage.setItem(txKey, JSON.stringify(txs));
+
+  if(state.loggedIn && state.user.uid === req.uid) {
+    state.balance += req.amount;
+    state.user.balance = state.balance;
+    saveCurrentUser();
+    updateHomeUI();
+    refreshTxList();
+    toast(`✅ Charge approved — +${req.amount.toFixed(2)} USDT added!`);
+  } else {
+    const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+    const uKey = Object.keys(users).find(k => users[k].uid === req.uid);
+    if(uKey) {
+      users[uKey].balance = (users[uKey].balance || 0) + req.amount;
+      localStorage.setItem('ox_users', JSON.stringify(users));
+    }
+    toast(`✅ Charge approved — +${req.amount.toFixed(2)} USDT for ${req.user}`);
+  }
+  refreshAdminCharges();
+}
+
+function rejectCharge(id) {
+  const req = chargeRequests.find(r => r.id === id);
+  if(!req) return;
+  req.status = 'rejected';
+  toast('❌ تم Reject طلب Charges');
+  refreshAdminCharges();
+}
+
+function refreshAdminCharges() {
+  const pane = document.getElementById('admin-charges-pane');
+  if(!pane) return;
+  const pending = chargeRequests.filter(r => r.status === 'pending');
+  const done = chargeRequests.filter(r => r.status !== 'pending');
+
+  // Update counter badge
+  const badge = document.getElementById('charge-count-badge');
+  if(badge) badge.textContent = pending.length > 0 ? ` (${pending.length})` : '';
+
+  if(chargeRequests.length === 0) {
+    pane.innerHTML = `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">📭 لا توجد طلبات شحن</div>`;
+    return;
+  }
+  let html = '';
+  // Pending first
+  pending.forEach(r => {
+    html += `
+      <div class="withdraw-req" style="border-color:rgba(255,159,10,0.3);">
+        <div class="wr-header">
+          <div class="wr-user">${r.user} | ${r.uid}</div>
+          <div class="wr-amount">${r.amount.toFixed(2)} USDT</div>
+        </div>
+        <div class="wr-details">${r.date} • Under Review ⏳</div>
+        <div class="wr-actions">
+          <button class="wr-approve" onclick="approveCharge(${r.id})">✓ Approve وإضافة الرصيد</button>
+          <button class="wr-reject" onclick="rejectCharge(${r.id})">✗ Reject</button>
+        </div>
+      </div>`;
+  });
+  // Done
+  done.forEach(r => {
+    const color = r.status === 'approved' ? 'var(--green)' : 'var(--red)';
+    const label = r.status === 'approved' ? '✅ تمت الApprove' : '❌ مرفوض';
+    html += `
+      <div class="withdraw-req" style="opacity:0.5;">
+        <div class="wr-header">
+          <div class="wr-user">${r.user} | ${r.uid}</div>
+          <div class="wr-amount">${r.amount.toFixed(2)} USDT</div>
+        </div>
+        <div class="wr-details">${r.date}</div>
+        <div style="color:${color};font-size:13px;font-weight:700;">${label}</div>
+      </div>`;
+  });
+  pane.innerHTML = html;
+}
+
+// ====== WITHDRAW MODAL ======
+function showWithdrawModal() {
+  const minWithdraw = 10;
+  showModal(`
+    <div class="modal-title">💸 Withdraw Profits</div>
+    <div class="info-row" style="margin-bottom:12px;">
+      <span class="lbl">Minimum Withdrawal</span>
+      <span class="val" style="color:var(--orange)">${minWithdraw} USDT</span>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Wallet Address (TRC20)</label>
+      <input type="text" class="inp" id="wd-wallet" placeholder="0x..." style="direction:ltr;">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Withdrawal Amount (USDT)</label>
+      <div class="input-wrap"><span class="icon">💸</span><input type="number" class="inp" id="wd-amount" placeholder="0.00" style="direction:ltr;"></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:16px;">* Minimum withdrawal is 10 USDT</div>
+    <button class="btn btn-primary" onclick="submitWithdraw()">Submit Withdrawal Request</button>
+  `);
+}
+function submitWithdraw() {
+  const wallet = document.getElementById('wd-wallet').value.trim();
+  const amt = parseFloat(document.getElementById('wd-amount').value)||0;
+  if(!wallet){ toast('❌ Enter wallet address'); return; }
+  if(amt < 10){ toast('❌ Minimum withdrawal is 10 USDT'); return; }
+  if(amt > state.balance){ toast('❌ Insufficient balance'); return; }
+
+  // خصم الرصيد فوراً
+  state.balance -= amt;
+  state.user.balance = state.balance;
+  saveCurrentUser();
+  updateHomeUI();
+
+  // إرسال الطلب للإدارة
+  withdrawRequests.push({
+    id: reqIdCounter++,
+    user: state.user.name || state.user.phone,
+    uid: state.user.uid,
+    amount: amt,
+    wallet: wallet,
+    date: new Date().toLocaleString(),
+    status: 'pending'
+  });
+
+  closeModal();
+  addTx('withdraw', -amt, 'pending', `Withdrawal: ${amt.toFixed(2)} USDT → ${wallet.slice(0,10)}...`);
+  toast('📨 Withdrawal request submitted, under review');
+}
+
+// ====== REFER MODAL ======
+function showReferModal() {
+  const code = state.user.refCode || 'OX-' + (state.user.uid||'XXXXX').slice(-5).toUpperCase();
+  const refs = state.user.refs || 0;
+  showModal(`
+    <div class="modal-title">👥 Referral Code</div>
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--purple);letter-spacing:4px;margin-bottom:8px;">${code}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Your referrals: <b style="color:var(--gold)">${refs}</b></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">Share your code and get <b style="color:var(--green)">+2 USDT</b> for each person who registers with your code</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:16px;">
+        <div style="background:rgba(191,90,242,0.1);border-radius:10px;padding:12px 16px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--purple);">9%</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Gen 1</div>
+        </div>
+        <div style="background:rgba(50,173,230,0.1);border-radius:10px;padding:12px 16px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--sky);">6%</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Gen 2</div>
+        </div>
+        <div style="background:rgba(255,159,10,0.1);border-radius:10px;padding:12px 16px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--orange);">3%</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Gen 3</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="copyRef('${code}')">📋 Copy Code</button>
+  `);
+}
+function copyRef(code) {
+  navigator.clipboard.writeText(code).then(()=>{ closeModal(); toast('✅ Referral code copied!'); });
+}
+function copyRefCode() {
+  const code = document.getElementById('my-ref-code').textContent;
+  navigator.clipboard.writeText(code).then(()=>toast('✅ Code copied!'));
+}
+
+// ====== SUPPORT ======
+function openTelegram() { window.open('https://t.me/+9647772842971','_blank'); }
+function openWhatsApp() { window.open('https://wa.me/9647772842971','_blank'); }
+
+// ====== ADMIN ======
+function adminTab(tab) {
+  document.getElementById('admin-users-pane').style.display     = tab==='users'    ? 'block' : 'none';
+  document.getElementById('admin-charges-pane').style.display   = tab==='charges'  ? 'block' : 'none';
+  document.getElementById('admin-withdraws-pane').style.display = tab==='withdraws'? 'block' : 'none';
+  document.getElementById('atab-users').classList.toggle('active',    tab==='users');
+  document.getElementById('atab-charges').classList.toggle('active',  tab==='charges');
+  document.getElementById('atab-withdraws').classList.toggle('active',tab==='withdraws');
+  if(tab==='users') refreshAdminUsers();
+  if(tab==='charges') refreshAdminCharges();
+  if(tab==='withdraws') refreshAdminWithdraws();
+}
+
+function refreshAdminUsers() {
+  const list = document.getElementById('admin-users-list');
+  if(!list) return;
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  const arr = Object.values(users);
+  if(arr.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">📭 No users yet</div>`;
+    return;
+  }
+  list.innerHTML = arr.map(u => {
+    const isActive = !u.disabled;
+    const regDate = u.regDate || 'N/A';
+    return `
+      <div class="admin-user-row" style="flex-direction:column;align-items:stretch;gap:10px;padding:14px;">
+        <!-- Row 1: Phone + Status -->
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="aun" style="font-size:15px;">📱 ${u.phone}</div>
+            <div class="auid">${u.uid} | Registered: ${regDate}</div>
+          </div>
+          <div class="status-badge ${isActive ? 'active' : 'inactive'}" onclick="toggleUserStatus(this,'${u.phone}')" style="cursor:pointer;">
+            ${isActive ? 'Active ✓' : 'Disabled ✗'}
+          </div>
+        </div>
+        <!-- Row 2: Plan + Balance -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="background:rgba(191,90,242,0.1);border-radius:8px;padding:6px 12px;font-size:12px;">
+            💎 ${u.level} | ${u.planName} ${u.planActive ? '✅' : '❌'}
+          </div>
+          <div style="background:rgba(48,209,88,0.1);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--green);">
+            💰 ${(u.balance||0).toFixed(2)} USDT
+          </div>
+          <div style="background:rgba(50,173,230,0.1);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--sky);">
+            👥 Refs: ${u.refs||0}
+          </div>
+        </div>
+        <!-- Row 3: Add balance -->
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="number" id="add-bal-${u.phone.replace(/\+/g,'')}" placeholder="Add USDT" style="flex:1;background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-size:13px;" min="0">
+          <button onclick="adminAddBalance('${u.phone}')" style="background:linear-gradient(135deg,var(--green),var(--sky));border:none;border-radius:8px;padding:8px 14px;color:white;font-size:13px;font-weight:700;cursor:pointer;">+ Add</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function adminAddBalance(phone) {
+  const safePhone = phone.replace(/\+/g,'');
+  const input = document.getElementById('add-bal-' + safePhone);
+  const amt = parseFloat(input.value)||0;
+  if(amt <= 0){ toast('❌ Enter a valid amount'); return; }
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  if(!users[phone]) return;
+  users[phone].balance = (users[phone].balance || 0) + amt;
+  localStorage.setItem('ox_users', JSON.stringify(users));
+  // إذا المستخدم مسجّل دخول حالياً
+  if(state.loggedIn && state.user.phone === phone) {
+    state.balance += amt;
+    state.user.balance = state.balance;
+    updateHomeUI();
+  }
+  input.value = '';
+  toast(`✅ Added ${amt.toFixed(2)} USDT to ${phone}`);
+  refreshAdminUsers();
+}
+
+function toggleUserStatus(el, phone) {
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  if(!users[phone]) return;
+  users[phone].disabled = !users[phone].disabled;
+  localStorage.setItem('ox_users', JSON.stringify(users));
+  const isNowActive = !users[phone].disabled;
+  el.classList.toggle('active', isNowActive);
+  el.classList.toggle('inactive', !isNowActive);
+  el.textContent = isNowActive ? 'Active ✓' : 'Disabled ✗';
+  toast(isNowActive ? '✅ Account activated' : '⛔ Account disabled');
+}
+
+function refreshAdminWithdraws() {
+  const pane = document.getElementById('admin-withdraws-pane');
+  if(!pane) return;
+  if(withdrawRequests.length === 0) {
+    pane.innerHTML = `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">📭 No withdrawal requests</div>`;
+    return;
+  }
+  let html = '';
+  const pending = withdrawRequests.filter(r => r.status === 'pending');
+  const done = withdrawRequests.filter(r => r.status !== 'pending');
+
+  pending.forEach(r => {
+    html += `
+      <div class="withdraw-req" style="border-color:rgba(255,159,10,0.3);">
+        <div class="wr-header">
+          <div class="wr-user">${r.user} | ${r.uid}</div>
+          <div class="wr-amount">${r.amount.toFixed(2)} USDT</div>
+        </div>
+        <div class="wr-details">${r.date} • Wallet: ${r.wallet}</div>
+        <div class="wr-actions">
+          <button class="wr-approve" onclick="approveWithdraw(${r.id})">✓ Approve</button>
+          <button class="wr-reject" onclick="rejectWithdraw(${r.id})">✗ Reject</button>
+        </div>
+      </div>`;
+  });
+  done.forEach(r => {
+    const color = r.status === 'approved' ? 'var(--green)' : 'var(--red)';
+    const label = r.status === 'approved' ? '✅ Approved' : '❌ Rejected';
+    html += `
+      <div class="withdraw-req" style="opacity:0.5;">
+        <div class="wr-header">
+          <div class="wr-user">${r.user} | ${r.uid}</div>
+          <div class="wr-amount">${r.amount.toFixed(2)} USDT</div>
+        </div>
+        <div class="wr-details">${r.date}</div>
+        <div style="color:${color};font-size:13px;font-weight:700;">${label}</div>
+      </div>`;
+  });
+  pane.innerHTML = html;
+}
+
+function approveWithdraw(id) {
+  const req = withdrawRequests.find(r => r.id === id);
+  if(!req || req.status !== 'pending') return;
+  req.status = 'approved';
+  updateWithdrawTxStatus(req.uid, req.amount, 'done');
+  toast('✅ Withdrawal approved');
+  refreshAdminWithdraws();
+}
+
+function rejectWithdraw(id) {
+  const req = withdrawRequests.find(r => r.id === id);
+  if(!req || req.status !== 'pending') return;
+  req.status = 'rejected';
+  updateWithdrawTxStatus(req.uid, req.amount, 'rejected');
+  // إرجاع الرصيد للمستخدم عند الرفض
+  const users = JSON.parse(localStorage.getItem('ox_users') || '{}');
+  const uKey = Object.keys(users).find(k => users[k].uid === req.uid);
+  if(uKey) {
+    users[uKey].balance = (users[uKey].balance || 0) + req.amount;
+    localStorage.setItem('ox_users', JSON.stringify(users));
+    if(state.loggedIn && state.user.uid === req.uid) {
+      state.balance += req.amount;
+      state.user.balance = state.balance;
+      updateHomeUI();
+      addTx('withdraw', 'Withdrawal Rejected — Balance Refunded', req.amount, 'done');
+    }
+  }
+  toast('❌ Withdrawal rejected — balance refunded');
+  refreshAdminWithdraws();
+}
+
+// ====== ACTIVITY LOG ======
+function addLog(type, msg) {
+  if(!state.user.uid) return;
+  const key = 'ox_log_' + state.user.uid;
+  const logs = JSON.parse(localStorage.getItem(key) || '[]');
+  logs.unshift({ type, msg, date: new Date().toLocaleString() });
+  if(logs.length > 50) logs.pop(); // أقصى 50 سجل
+  localStorage.setItem(key, JSON.stringify(logs));
+  refreshActivityLog();
+}
+
+function refreshActivityLog() {
+  const el = document.getElementById('user-activity-log');
+  if(!el || !state.user.uid) return;
+  const key = 'ox_log_' + state.user.uid;
+  const logs = JSON.parse(localStorage.getItem(key) || '[]');
+  if(logs.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No activity yet</div>`;
+    return;
+  }
+  const icons = { withdraw: '💸', task: '✅', charge: '⚡', plan: '💎', profit: '💰', referral: '👥' };
+  const colors = { withdraw: 'var(--orange)', task: 'var(--green)', charge: 'var(--sky)', plan: 'var(--purple)', profit: 'var(--gold)', referral: 'var(--pink)' };
+  el.innerHTML = logs.map(l => `
+    <div style="background:var(--card);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);">
+      <div style="font-size:22px;">${icons[l.type] || '📌'}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:${colors[l.type] || 'var(--text)'};">${l.msg}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${l.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ====== TRANSACTION LOG ======
+function addTx(type, amount, status, note) {
+  if(!state.user.uid) return;
+  const key = 'ox_tx_' + state.user.uid;
+  const txs = JSON.parse(localStorage.getItem(key) || '[]');
+  txs.unshift({ type, amount, status, note: note || '', date: new Date().toLocaleString() });
+  if(txs.length > 50) txs.pop();
+  localStorage.setItem(key, JSON.stringify(txs));
+  refreshTxList();
+}
+
+
+// جدول الأرباح اليومية لكل باقة
+const PLAN_DAILY = { 'V1': 3, 'V2': 6, 'V3': 12, 'V4': 20 };
+
+function getDailyProfit() {
+  // تأكد من الرقم الصحيح حسب الباقة
+  const fromPlan = PLAN_DAILY[state.user.level];
+  const fromUser = parseFloat(state.user.daily) || 0;
+  return fromPlan || fromUser;
+}
+
+function calcAccumulatedProfit() {
+  if (!state.user.planActive) return;
+  const daily = getDailyProfit();
+  if (!daily) return;
+
+  const now = Date.now();
+  const lastProfit = state.user.lastDailyProfit || now;
+  const msIn24h = 24 * 60 * 60 * 1000;
+  const daysPassed = Math.floor((now - lastProfit) / msIn24h);
+
+  if (daysPassed >= 1) {
+    const earned = daysPassed * daily;
+    state.balance += earned;
+    state.user.balance = state.balance;
+    state.user.lastDailyProfit = lastProfit + (daysPassed * msIn24h);
+    saveCurrentUser();
+    setTimeout(() => {
+      toast(`💰 Profit ${daysPassed} يوم: +${earned.toFixed(2)} USDT أُضيف to your balance!`);
+      updateHomeUI();
+    }, 800);
+  }
+
+  state.user.lastSeen = now;
+  saveCurrentUser();
+}
+
+// عداد تنازلي للProfit القادم — يضيف الProfit تلقائياً عند انتهاء الـ 24 ساعة
+function startProfitCountdown() {
+  setInterval(() => {
+    if (!state.loggedIn || state.isAdmin || !state.user.planActive) return;
+
+    const daily = getDailyProfit();
+    if (!daily) return;
+
+    const now = Date.now();
+    const lastProfit = state.user.lastDailyProfit || now;
+    const msIn24h = 24 * 60 * 60 * 1000;
+    const nextProfit = lastProfit + msIn24h;
+    const remaining = nextProfit - now;
+
+    const timerEl = document.getElementById('next-profit-timer');
+
+    if (remaining <= 0) {
+      // ✅ حان وقت الProfit — أضفه
+      state.balance += daily;
+      state.user.balance = state.balance;
+      state.user.lastDailyProfit = now;
+      saveCurrentUser();
+      updateHomeUI();
+      if (timerEl) timerEl.textContent = `✅ Daily profit added +${daily} USDT!`;
+      toast(`🎉 Profit اليوم +${daily} USDT أُضيف to your balance!`);
+      return;
+    }
+
+    // عرض العداد التنازلي
+    const h = Math.floor(remaining / 3600000);
+    const m = Math.floor((remaining % 3600000) / 60000);
+    const s = Math.floor((remaining % 60000) / 1000);
+    if (timerEl) {
+      timerEl.textContent = `⏰ Next Profit (+${daily} USDT): ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    // تحديث الرصيد على الشاشة
+    const balEl = document.getElementById('home-balance');
+    if (balEl) balEl.textContent = state.balance.toFixed(2);
+    const psEl = document.getElementById('ps-total');
+    if (psEl) psEl.textContent = state.balance.toFixed(2);
+
+  }, 1000);
+}
+
+startProfitCountdown();
+
+// Init
+applyLang();
+</script>
+</body>
+</html>
